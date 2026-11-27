@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  mysqltop Windows 설치 파일 (WiX 5). 직접 빌드하지 말고 packaging\windows\build.ps1 을 쓰세요.
+  build.ps1 이 넘기는 변수: Version, AppDir (PyInstaller 결과 폴더), LicenseRtf
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="mysqltop"
+           Manufacturer="bylee5"
+           Version="$(var.Version)"
+           UpgradeCode="5313A3E5-D7DB-42E1-8057-DBABC4D0C8B9"
+           Scope="perMachine"
+           Language="1033">
+    <SummaryInformation Description="mysqltop $(var.Version) - innotop-style real-time monitor for MySQL and MariaDB" />
+
+    <!-- 새 버전을 설치하면 이전 버전을 자동으로 제거한다 -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bylee5/mysqltop" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/bylee5/mysqltop" />
+    <Property Id="ARPCOMMENTS" Value="Run 'mysqltop' in a new terminal." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="mysqltop" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="mysqltop" Level="1">
+      <!-- PyInstaller 결과 전체 (mysqltop.exe, _internal\, 문서) -->
+      <Files Directory="INSTALLFOLDER" Include="$(var.AppDir)\**" />
+
+      <!-- 설치 폴더를 시스템 PATH 끝에 추가 (제거할 때 함께 뺀다) -->
+      <Component Id="AddToPath" Directory="INSTALLFOLDER" Guid="28824582-C66B-4A7F-BA5C-5953F290220E">
+        <RegistryValue Root="HKLM" Key="Software\bylee5\mysqltop" Name="InstallDir"
+                       Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]"
+                     Action="set" Part="last" System="yes" Permanent="no" />
+      </Component>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+  </Package>
+</Wix>

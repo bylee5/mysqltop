@@ -1,0 +1,25 @@
+; mysqltop 서버 목록 예시. ~/.mysqltop.ini 로 복사한 뒤 수정하세요.
+;   cp mysqltop.ini.example ~/.mysqltop.ini && mysqltop --list
+;   (Windows: Copy-Item mysqltop.ini.example ~\.mysqltop.ini)
+; 비밀번호는 이 파일에 쓰지 않습니다 (password 키가 있으면 오류).
+; MYSQLTOP_PASSWORD_<NAME> 환경변수, password_env, MYSQL_PWD, keyring, ~/.my.cnf 의 [client],
+; 또는 실행 시 입력으로 넘깁니다.
+
+[defaults]
+interval = 2
+user = monitor            ; 모든 서버의 기본 사용자 (PROCESS, REPLICATION CLIENT, performance_schema SELECT)
+; ssl_mode = REQUIRED     ; DISABLED / PREFERRED(기본) / REQUIRED / VERIFY_CA / VERIFY_IDENTITY
+; default = prod          ; 인자 없이 실행했을 때 접속할 서버 또는 그룹
+
+[server:prod-db1]
+server = db1.example.com:3306
+groups = prod
+expand = yes              ; Group Replication 멤버 / 복제본(SHOW REPLICAS)도 함께 모니터링
+
+[server:prod-db2]
+server = db2.example.com
+groups = prod, analytics
+password_env = DB2_PW     ; 이 서버의 비밀번호를 읽을 환경변수
+
+[server:local]
+server = root@/var/run/mysqld/mysqld.sock
