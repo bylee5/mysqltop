@@ -5,23 +5,13 @@
 innotop처럼 대문자 키 하나로 모드를 전환하고, 실행 중인 쿼리와 락 대기 체인을 보고, 문제 스레드를 바로 KILL할 수 있습니다.
 TSV를 출력하는 비대화형(batch) 모드도 있습니다.
 
-```
- mysqltop  [L] Lock Waits  │ server 1/1: db1  │ every 2s  │ 15:26:45
-db1:3306 │ MySQL 8.4.3 Community │ standalone │ up 21m │ conns 18/151 (11.9%) max used 18 │ bp 128.0M │ flush_log 1 sync_binlog 1
-qps 825 │ sel 330 ins 82.5 upd 165 del 0 │ commit 0 rollback 0 │ slow/s 0 │ conn/s 0 aborted 0 │ tmp disk/s 1.0 │ full join/s 0 scan/s 16
-threads run 7 conn 18 cached 0 created/s 0 │ row lock waits/s 1.0 now 3 avg 3.00ms │ deadlocks/s 0 │ history list 101 │ open tables 470/4000
-bp hit 100.0% dirty 7.5% free 77.0% │ rows/s rd 3302 ins 82 upd 165 del 0 │ disk rd/s 0 flush/s 402 │ data r 0B/s w 330K/s │ redo 245K/s │ net in 96K/s out 2.0M/s
- 8 threads in 2 lock-wait chains (blocker first; row = InnoDB, MDL = metadata) ────────────────────────────────────────────
-ID          BlkBy Blocking Kind Mode            Wait Object                   LockData                    Command   Time Query
-48                       3                                                                                Sleep      6s
-  └ 49         48+1        row  X,REC_NOT_GAP     6s shop.hot (PRIMARY)       1                           Query      6s UPDATE hot SET v = v + 1 WHERE id = 1
-  └ 50         48          row  X,REC_NOT_GAP     6s shop.hot (PRIMARY)       1                           Query      6s UPDATE hot SET v = v + 1 WHERE id = 1
-  └ 51         48+2        row  X,REC_NOT_GAP     6s shop.hot (PRIMARY)       1                           Query      6s UPDATE hot SET v = v + 1 WHERE id = 1
-56                       3                                                                                Sleep      9s
-  └ 55         56        2 MDL  EXCLUSIVE         2s shop.meta                held: SHARED_READ (granted) Query      2s ALTER TABLE meta …
-    └ 54       55          MDL  SHARED_READ       2s shop.meta                held: EXCLUSIVE (pending)   Query      2s SELECT COUNT(*) FROM meta
-    └ 58       55          MDL  SHARED_READ       2s shop.meta                held: EXCLUSIVE (pending)   Query      2s SELECT COUNT(*) FROM meta
-```
+![mysqltop Q 모드: 실행 중인 쿼리 목록](docs/screenshot-queries.png)
+
+`Q` 쿼리 목록: 스레드별 실행 시간, 상태, 열린 트랜잭션 경과 시간, 잠근 행 수, 현재 문장을 보여 줍니다. 위 네 줄은 서버 전체 지표(qps, 스레드, 행 락 대기, 버퍼 풀, I/O)입니다.
+
+![mysqltop L 모드: 행 락과 메타데이터 락 대기 체인](docs/screenshot-locks.png)
+
+`L` 락 대기 체인: 락을 쥔 스레드를 맨 위에 두고 기다리는 스레드를 트리로 보여 줍니다. 위 체인은 열린 트랜잭션(21) 때문에 `ALTER TABLE`(23)이 메타데이터 락을 못 얻고, 그 뒤로 `SELECT`(24, 25)가 줄 선 상황입니다. 아래 체인은 같은 행을 두고 기다리는 InnoDB 행 락입니다.
 
 ## 모드
 
